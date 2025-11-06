@@ -1,0 +1,115 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: api-gateway
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: api-gateway
+          __path__: /var/log/jacto_solutions/api_gateway/logs/*.log
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}-\d{2}:\d{2})'
+      - timestamp:
+          source: timestamp
+          format: '2006-01-02T15:04:05.000-07:00'
+  - job_name: auth-service
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: auth-service
+          __path__: /var/log/jacto_solutions/auth_service/logs/*.log
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}-\d{2}:\d{2})'
+      - timestamp:
+          source: timestamp
+          format: '2006-01-02T15:04:05.000-07:00'
+  - job_name: user-service
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: user-service
+          __path__: /var/log/jacto_solutions/user_service/logs/*.log
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}-\d{2}:\d{2})'
+      - timestamp:
+          source: timestamp
+          format: '2006-01-02T15:04:05.000-07:00'
+  - job_name: config-server
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: config-server
+          __path__: /var/log/jacto_solutions/config_server/logs/*.log
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}-\d{2}:\d{2})'
+      - timestamp:
+          source: timestamp
+          format: '2006-01-02T15:04:05.000-07:00'
+  - job_name: discovery-service
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: discovery-service
+          __path__: /var/log/jacto_solutions/discovery_service/logs/*.log
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}-\d{2}:\d{2})'
+      - timestamp:
+          source: timestamp
+          format: '2006-01-02T15:04:05.000-07:00'
+  - job_name: geocoding-service
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: geocoding-service
+          __path__: /var/log/jacto_solutions/geocoding_service/logs/*.log
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}-\d{2}:\d{2})'
+      - timestamp:
+          source: timestamp
+          format: '2006-01-02T15:04:05.000-07:00'
+  - job_name: report-service
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: report-service
+          __path__: /var/log/jacto_solutions/report_service/logs/*.log
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}-\d{2}:\d{2})'
+      - timestamp:
+          source: timestamp
+          format: '2006-01-02T15:04:05.000-07:00'
+  - job_name: scheduling-service
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: scheduling-service
+          __path__: /var/log/jacto_solutions/scheduling_service/logs/*.log
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}-\d{2}:\d{2})'
+      - timestamp:
+          source: timestamp
+          format: '2006-01-02T15:04:05.000-07:00'

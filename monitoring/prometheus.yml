@@ -1,0 +1,20 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'jacto-local-apps'
+    metrics_path: '/actuator/prometheus'
+    # O Prometheus (dentro do Docker) usará o Eureka (rodando na sua máquina local)
+    # para descobrir onde seus outros microserviços estão rodando.
+    eureka_sd_configs:
+      - server: 'http://host.docker.internal:8761/eureka'
+    # Também vamos adicionar os serviços de infra que rodam localmente de forma estática
+    static_configs:
+      - targets:
+        - 'host.docker.internal:8080'  # api-gateway
+        - 'host.docker.internal:8761'  # discovery-service
+        - 'host.docker.internal:8888'  # config-server

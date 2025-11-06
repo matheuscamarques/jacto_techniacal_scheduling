@@ -1,0 +1,137 @@
+
+version: '3.8'
+
+services:
+  # --- BANCOS DE DADOS ---
+  auth-db:
+    image: postgres:13-alpine
+    container_name: auth-db
+    environment:
+      POSTGRES_USER: auth_user
+      POSTGRES_PASSWORD: auth_password
+      POSTGRES_DB: auth_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - auth_data:/var/lib/postgresql/data
+    networks:
+      - jacto-network
+
+  user-db:
+    image: postgres:13-alpine
+    container_name: user-db
+    environment:
+      POSTGRES_USER: user_user
+      POSTGRES_PASSWORD: user_password
+      POSTGRES_DB: user_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - user_data:/var/lib/postgresql/data
+    networks:
+      - jacto-network
+
+  scheduling-db:
+    image: postgres:13-alpine
+    container_name: scheduling-db
+    environment:
+      POSTGRES_USER: scheduling_user
+      POSTGRES_PASSWORD: scheduling_password
+      POSTGRES_DB: scheduling_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - scheduling_data:/var/lib/postgresql/data
+    networks:
+      - jacto-network
+
+  # --- INFRAESTRUTURA KAFKA ---
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.0.1
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    networks:
+      - jacto-network
+
+  kafka:
+    image: confluentinc/cp-kafka:7.0.1
+    container_name: kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "29092:29092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: 'zookeeper:2181'
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    networks:
+      - jacto-network
+
+  # --- MONITORAMENTO ---
+  prometheus:
+    image: prom/prometheus:v2.37.0
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - jacto-network
+
+  grafana:
+    image: grafana/grafana:8.5.2
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./monitoring/grafana/provisioning/:/etc/grafana/provisioning/
+      - ./monitoring/grafana/dashboards/:/etc/grafana/provisioning/dashboards/
+    depends_on:
+      - prometheus
+      - loki # Grafana agora depende do Loki para logs
+    networks:
+      - jacto-network
+
+  # --- LOGS (LOKI) ---
+  loki:
+    image: grafana/loki:2.5.0
+    container_name: loki
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./monitoring/loki-config.yml:/etc/loki/config.yml
+    command: -config.file=/etc/loki/config.yml
+    networks:
+      - jacto-network
+
+  promtail:
+    image: grafana/promtail:2.5.0
+    container_name: promtail
+    volumes:
+      - ./monitoring/promtail-config.yml:/etc/promtail/config.yml
+      # Monta o diretório raiz do projeto para que o Promtail possa acessar os logs das aplicações locais
+      - /home/sanonichan/projetos/jacto/jacto_solutions:/var/log/jacto_solutions
+    command: -config.file=/etc/promtail/config.yml
+    depends_on:
+      - loki
+    networks:
+      - jacto-network
+
+volumes:
+  auth_data:
+    driver: local
+  user_data:
+    driver: local
+  scheduling_data:
+    driver: local
+
+networks:
+  jacto-network:
+    driver: bridge
